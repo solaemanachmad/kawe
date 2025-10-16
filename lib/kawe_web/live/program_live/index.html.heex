@@ -1,0 +1,46 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+    <.header>
+    Listing Programs
+    <:actions>
+        <.button variant="primary" navigate={~p"/programs/new"}>
+        <.icon name="hero-plus" /> New Program
+        </.button>
+    </:actions>
+    </.header>
+
+    <.table
+    id="programs"
+    rows={@programs}
+    row_click={fn {_id, program} -> JS.navigate(~p"/programs/#{program}") end}
+    >
+    <:col :let={{_id, program}} label="Name">{program.name}</:col>
+    <:col :let={{_id, program}} label="Description">{program.description}</:col>
+    <:col :let={{_id, program}} label="Active">{program.active}</:col>
+    <:action :let={{_id, program}}>
+        <div class="sr-only">
+        <.link navigate={~p"/programs/#{program}"}>Show</.link>
+        </div>
+        <.link navigate={~p"/programs/#{program}/edit"}>Edit</.link>
+    </:action>
+    <:action :let={{id, program}}>
+        <.link
+        phx-click={JS.push("delete", value: %{id: program.id}) |> hide("##{id}")}
+        data-confirm="Are you sure?"
+        >
+        Delete
+        </.link>
+    </:action>
+    </.table>
+
+    <.modal :if={@live_action in [:new, :edit]} id="program-modal" show on_cancel={JS.patch(~p"/programs")}>
+    <.live_component
+        module={KaweWeb.ProgramLive.FormComponent}
+        id={@program.id || :new}
+        title={@page_title}
+        action={@live_action}
+        program={@program}
+        units={@units_for_select}
+        patch={~p"/programs"}
+    />
+    </.modal>
+</Layouts.app>

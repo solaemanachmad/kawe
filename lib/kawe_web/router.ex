@@ -55,11 +55,16 @@ defmodule KaweWeb.Router do
       live "/users/settings", UserLive.Settings, :edit
       live "/users/settings/confirm-email/:token", UserLive.Settings, :confirm_email
 
-      live "/courses", CourseLive.Index, :index
-      live "/courses/new", CourseLive.Index, :new
-      live "/courses/:id/edit", CourseLive.Index, :edit
-      live "/courses/:id", CourseLive.Show, :show
-      live "/courses/:id/show/edit", CourseLive.Show, :edit
+      live "/units", UnitLive.Index, :index
+      live "/units/new", UnitLive.Form, :new
+      live "/units/:id", UnitLive.Show, :show
+      live "/units/:id/edit", UnitLive.Form, :edit
+
+      live "/programs", ProgramLive.Index, :index
+      live "/programs/new", ProgramLive.Index, :new
+
+
+
     end
 
     post "/users/update-password", UserSessionController, :update_password

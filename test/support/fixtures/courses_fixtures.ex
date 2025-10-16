@@ -1,21 +1,17 @@
 defmodule Kawe.CoursesFixtures do
-  @moduledoc """
-  This module defines test helpers for creating
-  entities via the `Kawe.Courses` context.
-  """
 
   @doc """
-  Generate a course.
+  Generate a unit.
   """
-  def course_fixture(scope, attrs \\ %{}) do
+  def unit_fixture(scope, attrs \\ %{}) do
     attrs =
       Enum.into(attrs, %{
-        active: true,
+        abbreviation: "some abbreviation",
         description: "some description",
         name: "some name"
       })
 
-    {:ok, course} = Kawe.Courses.create_course(scope, attrs)
-    course
+    {:ok, unit} = Kawe.Courses.create_unit(scope, attrs)
+    unit
   end
 end

@@ -1,0 +1,28 @@
+<div>
+  <.header>
+    <%= @title %>
+    <:subtitle>Use this form to manage program records.</:subtitle>
+  </.header>
+
+  <.form
+    for={@form}
+    id="program-form"
+    phx-target={@myself}
+    phx-submit="save"
+  >
+    <.input field={@form[:name]} type="text" label="Name" />
+
+    <.input
+      field={@form[:unit_id]}
+      type="select"
+      label="Unit"
+      options={Enum.map(@units, fn u -> {u.name, u.id} end)}
+    />
+
+    <.input field={@form[:description]} type="textarea" label="Description" />
+
+    <:actions>
+      <.button phx-disable-with="Saving...">Save Program</.button>
+    </:actions>
+  </.form>
+</div>

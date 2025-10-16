@@ -25,11 +25,31 @@ import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/kawe"
 import topbar from "../vendor/topbar"
 
+let Hooks = {}
+Hooks.Modal = {
+  mounted() {
+    this.handleModal()
+  },
+  updated() {
+    this.handleModal()
+  },
+  handleModal() {
+    if (this.el.dataset.show === "true") {
+      this.el.classList.add("modal-open")
+    } else {
+      this.el.classList.remove("modal-open")
+    }
+  }
+}
+
+
+
+
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks},
+  hooks: {...colocatedHooks, Hooks},
 })
 
 // Show progress bar on live navigation and form submits

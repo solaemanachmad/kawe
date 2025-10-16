@@ -1,142 +1,188 @@
 defmodule Kawe.Courses do
+  @moduledoc """
+  The Courses context.
+  """
+
   import Ecto.Query, warn: false
   alias Kawe.Repo
-  alias Kawe.Courses.Course
+
+  alias Kawe.Courses.Unit
+  alias Kawe.Courses.Program
   alias Kawe.Accounts.Scope
 
   @doc """
-  Subscribes to scoped notifications about any course changes.
+  Subscribes to scoped notifications about any unit changes.
 
   The broadcasted messages match the pattern:
 
-    * {:created, %Course{}}
-    * {:updated, %Course{}}
-    * {:deleted, %Course{}}
+    * {:created, %Unit{}}
+    * {:updated, %Unit{}}
+    * {:deleted, %Unit{}}
 
   """
-  def subscribe_courses(%Scope{} = scope) do
+  def subscribe_units(%Scope{} = scope) do
     key = scope.user.id
 
-    Phoenix.PubSub.subscribe(Kawe.PubSub, "user:#{key}:courses")
+    Phoenix.PubSub.subscribe(Kawe.PubSub, "user:#{key}:units")
   end
 
-  defp broadcast_course(%Scope{} = scope, message) do
+  defp broadcast_unit(%Scope{} = scope, message) do
     key = scope.user.id
 
-    Phoenix.PubSub.broadcast(Kawe.PubSub, "user:#{key}:courses", message)
+    Phoenix.PubSub.broadcast(Kawe.PubSub, "user:#{key}:units", message)
   end
 
   @doc """
-  Returns the list of courses.
+  Returns the list of units.
 
   ## Examples
 
-      iex> list_courses(scope)
-      [%Course{}, ...]
+      iex> list_units(scope)
+      [%Unit{}, ...]
 
   """
-  def list_courses(%Scope{} = scope) do
-    Repo.all_by(Course, user_id: scope.user.id)
+  def list_units(%Scope{} = scope) do
+    Repo.all_by(Unit, user_id: scope.user.id)
   end
 
   @doc """
-  Gets a single course.
+  Gets a single unit.
 
-  Raises `Ecto.NoResultsError` if the Course does not exist.
+  Raises `Ecto.NoResultsError` if the Unit does not exist.
 
   ## Examples
 
-      iex> get_course!(scope, 123)
-      %Course{}
+      iex> get_unit!(scope, 123)
+      %Unit{}
 
-      iex> get_course!(scope, 456)
+      iex> get_unit!(scope, 456)
       ** (Ecto.NoResultsError)
 
   """
-  def get_course!(%Scope{} = scope, id) do
-    Repo.get_by!(Course, id: id, user_id: scope.user.id)
+  def get_unit!(%Scope{} = scope, id) do
+    Repo.get_by!(Unit, id: id, user_id: scope.user.id)
   end
 
   @doc """
-  Creates a course.
+  Creates a unit.
 
   ## Examples
 
-      iex> create_course(scope, %{field: value})
-      {:ok, %Course{}}
+      iex> create_unit(scope, %{field: value})
+      {:ok, %Unit{}}
 
-      iex> create_course(scope, %{field: bad_value})
+      iex> create_unit(scope, %{field: bad_value})
       {:error, %Ecto.Changeset{}}
 
   """
-  def create_course(%Scope{} = scope, attrs) do
-    with {:ok, course = %Course{}} <-
-           %Course{}
-           |> Course.changeset(attrs, scope)
+  def create_unit(%Scope{} = scope, attrs) do
+    with {:ok, unit = %Unit{}} <-
+           %Unit{}
+           |> Unit.changeset(attrs, scope)
            |> Repo.insert() do
-      broadcast_course(scope, {:created, course})
-      {:ok, course}
+      broadcast_unit(scope, {:created, unit})
+      {:ok, unit}
     end
   end
 
   @doc """
-  Updates a course.
+  Updates a unit.
 
   ## Examples
 
-      iex> update_course(scope, course, %{field: new_value})
-      {:ok, %Course{}}
+      iex> update_unit(scope, unit, %{field: new_value})
+      {:ok, %Unit{}}
 
-      iex> update_course(scope, course, %{field: bad_value})
+      iex> update_unit(scope, unit, %{field: bad_value})
       {:error, %Ecto.Changeset{}}
 
   """
-  def update_course(%Scope{} = scope, %Course{} = course, attrs) do
-    true = course.user_id == scope.user.id
+  def update_unit(%Scope{} = scope, %Unit{} = unit, attrs) do
+    true = unit.user_id == scope.user.id
 
-    with {:ok, course = %Course{}} <-
-           course
-           |> Course.changeset(attrs, scope)
+    with {:ok, unit = %Unit{}} <-
+           unit
+           |> Unit.changeset(attrs, scope)
            |> Repo.update() do
-      broadcast_course(scope, {:updated, course})
-      {:ok, course}
+      broadcast_unit(scope, {:updated, unit})
+      {:ok, unit}
     end
   end
 
   @doc """
-  Deletes a course.
+  Deletes a unit.
 
   ## Examples
 
-      iex> delete_course(scope, course)
-      {:ok, %Course{}}
+      iex> delete_unit(scope, unit)
+      {:ok, %Unit{}}
 
-      iex> delete_course(scope, course)
+      iex> delete_unit(scope, unit)
       {:error, %Ecto.Changeset{}}
 
   """
-  def delete_course(%Scope{} = scope, %Course{} = course) do
-    true = course.user_id == scope.user.id
+  def delete_unit(%Scope{} = scope, %Unit{} = unit) do
+    true = unit.user_id == scope.user.id
 
-    with {:ok, course = %Course{}} <-
-           Repo.delete(course) do
-      broadcast_course(scope, {:deleted, course})
-      {:ok, course}
+    with {:ok, unit = %Unit{}} <-
+           Repo.delete(unit) do
+      broadcast_unit(scope, {:deleted, unit})
+      {:ok, unit}
     end
   end
 
   @doc """
-  Returns an `%Ecto.Changeset{}` for tracking course changes.
+  Returns an `%Ecto.Changeset{}` for tracking unit changes.
 
   ## Examples
 
-      iex> change_course(scope, course)
-      %Ecto.Changeset{data: %Course{}}
+      iex> change_unit(scope, unit)
+      %Ecto.Changeset{data: %Unit{}}
 
   """
-  def change_course(%Scope{} = scope, %Course{} = course, attrs \\ %{}) do
-    true = course.user_id == scope.user.id
+  def change_unit(%Scope{} = scope, %Unit{} = unit, attrs \\ %{}) do
+    true = unit.user_id == scope.user.id
 
-    Course.changeset(course, attrs, scope)
+    Unit.changeset(unit, attrs, scope)
   end
+
+
+  def subscribe_programs(%Scope{} = scope) do
+    key = scope.user.id
+
+    Phoenix.PubSub.subscribe(Kawe.PubSub, "user:#{key}:programs")
+  end
+
+  defp broadcast_programs(%Scope{} = scope, message) do
+    key = scope.user.id
+
+    Phoenix.PubSub.broadcast(Kawe.PubSub, "user:#{key}:programs", message)
+  end
+
+  @doc """
+  Returns the list of programs for the given scope's user.
+  """
+  def list_programs(%Scope{} = scope) do
+    from(p in Program,
+      join: u in assoc(p, :unit),
+      where: u.user_id == ^scope.user.id,
+      preload: [:unit]
+    )
+    |> Repo.all()
+  end
+
+  def create_program(%Scope{} = scope, attrs) do
+    with {:ok, program = %Program{}} <-
+           %Program{}
+           |> Program.changeset(attrs)
+           |> Repo.insert() do
+      broadcast_programs(scope, {:created, program})
+      {:ok, program}
+    end
+  end
+
+  def change_program(%Program{} = program, attrs \\ %{}) do
+    Program.changeset(program, attrs)
+  end
+
 end

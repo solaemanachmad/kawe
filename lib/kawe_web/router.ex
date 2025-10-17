@@ -62,6 +62,8 @@ defmodule KaweWeb.Router do
 
       live "/programs", ProgramLive.Index, :index
       live "/programs/new", ProgramLive.Index, :new
+      live "/programs/:id", ProgramLive.Show, :show
+      live "/programs/:id/edit", ProgramLive.Index, :edit
 
 
 

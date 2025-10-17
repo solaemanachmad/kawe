@@ -6,16 +6,16 @@ defmodule Kawe.Courses.Program do
   schema "programs" do
     field :name, :string
     field :description, :string
+    field :active, :boolean, default: true
 
     belongs_to :unit, Unit
 
     timestamps()
   end
 
-  def changeset(program, attr) do
+  def changeset(program, attrs) do
     program
-    |> cast(attr, [:name, :description])
-    |> validate_required([:name])
+    |> cast(attrs, [:name, :description, :unit_id, :active])
+    |> validate_required([:name, :unit_id])
   end
-
 end

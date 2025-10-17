@@ -480,23 +480,42 @@ defmodule KaweWeb.CoreComponents do
     ~H"""
     <div
       id={@id}
-      phx-hook="Modal"
+      phx-mounted={@show && show_modal(@id)}
+      phx-remove={hide_modal(@id)}
+      data-cancel={JS.exec(@on_cancel, "phx-remove")}
       class="modal"
-      data-show={@show}
     >
       <div class="modal-box">
-        <form method="dialog">
-          <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2" phx-click={@on_cancel}>
-            ✕
-          </button>
-        </form>
+        <button
+          type="button"
+          class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+          phx-click={JS.exec(@on_cancel, "phx-remove")}
+        >
+          ✕
+        </button>
         <%= render_slot(@inner_block) %>
       </div>
-      <form method="dialog" class="modal-backdrop">
-        <button phx-click={@on_cancel}>close</button>
-      </form>
+      <div class="modal-backdrop"></div>
+      <%!-- <div class="modal-backdrop" phx-click={JS.exec(@on_cancel, "phx-remove")}></div> --%>
     </div>
     """
+  end
+
+  # Helpers for showing/hiding modal using JS
+  def show_modal(js \\ %JS{}, id) do
+    js
+    |> JS.show(to: "##{id}")
+    |> JS.add_class("modal-open", to: "##{id}")
+    |> JS.focus_first(to: "##{id} input, ##{id} button")
+  end
+
+  def hide_modal(js \\ %JS{}, id) do
+    js
+    |> JS.hide(
+      to: "##{id}",
+      transition: {"ease-in duration-200", "opacity-100", "opacity-0"}
+    )
+    |> JS.remove_class("modal-open", to: "##{id}")
   end
 
 

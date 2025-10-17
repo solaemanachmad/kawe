@@ -11,20 +11,20 @@
     <.table
     id="programs"
     rows={@programs}
-    row_click={fn {_id, program} -> JS.navigate(~p"/programs/#{program}") end}
+    row_click={fn program -> JS.navigate(~p"/programs/#{program}") end}
     >
-    <:col :let={{_id, program}} label="Name">{program.name}</:col>
-    <:col :let={{_id, program}} label="Description">{program.description}</:col>
-    <:col :let={{_id, program}} label="Active">{program.active}</:col>
-    <:action :let={{_id, program}}>
+    <:col :let={program} label="Name">{program.name}</:col>
+    <:col :let={program} label="Description">{program.description}</:col>
+    <:col :let={program} label="Active">{program.active}</:col>
+    <:action :let={program}>
         <div class="sr-only">
-        <.link navigate={~p"/programs/#{program}"}>Show</.link>
+        <.link navigate={~p"/programs/#{program.id}"}>Show</.link>
         </div>
-        <.link navigate={~p"/programs/#{program}/edit"}>Edit</.link>
+        <.link navigate={~p"/programs/#{program.id}/edit"}>Edit</.link>
     </:action>
-    <:action :let={{id, program}}>
+    <:action :let={program}>
         <.link
-        phx-click={JS.push("delete", value: %{id: program.id}) |> hide("##{id}")}
+        phx-click={JS.push("delete", value: %{id: program.id}) |> hide("#programs-#{program.id}")}
         data-confirm="Are you sure?"
         >
         Delete
@@ -39,7 +39,8 @@
         title={@page_title}
         action={@live_action}
         program={@program}
-        units={@units_for_select}
+        units={@units}
+        current_scope={@current_scope}
         patch={~p"/programs"}
     />
     </.modal>

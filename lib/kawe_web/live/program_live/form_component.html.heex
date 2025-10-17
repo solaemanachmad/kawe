@@ -8,21 +8,20 @@
     for={@form}
     id="program-form"
     phx-target={@myself}
+    phx-change="validate"
     phx-submit="save"
   >
     <.input field={@form[:name]} type="text" label="Name" />
-
     <.input
       field={@form[:unit_id]}
       type="select"
       label="Unit"
-      options={Enum.map(@units, fn u -> {u.name, u.id} end)}
+      options={@units} 
     />
-
     <.input field={@form[:description]} type="textarea" label="Description" />
-
-    <:actions>
+    
+    <div class="mt-6 flex items-center justify-end gap-x-6">
       <.button phx-disable-with="Saving...">Save Program</.button>
-    </:actions>
+    </div>
   </.form>
 </div>

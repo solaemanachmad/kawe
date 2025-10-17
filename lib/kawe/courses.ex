@@ -163,21 +163,67 @@ defmodule Kawe.Courses do
   Returns the list of programs for the given scope's user.
   """
   def list_programs(%Scope{} = scope) do
-    from(p in Program,
-      join: u in assoc(p, :unit),
-      where: u.user_id == ^scope.user.id,
-      preload: [:unit]
-    )
+    Program
+    |> join(:inner, [p], u in assoc(p, :unit))
+    |> where([p, u], u.user_id == ^scope.user.id)
+    |> preload([p, u], :unit)
     |> Repo.all()
   end
 
-  def create_program(%Scope{} = scope, attrs) do
+  def get_program!(%Scope{} = scope, id) do
+    from(p in Program,
+      join: u in assoc(p, :unit),
+      where: p.id == ^id and u.user_id == ^scope.user.id,
+      preload: [:unit]
+    )
+    |> Repo.one!()
+  end
+
+  def update_program(%Scope{} = scope, %Program{} = program, attrs) do
+    program = get_program!(scope, program.id)
+
     with {:ok, program = %Program{}} <-
-           %Program{}
-           |> Program.changeset(attrs)
-           |> Repo.insert() do
-      broadcast_programs(scope, {:created, program})
+          program
+          |> Program.changeset(attrs)
+          |> Repo.update() do
+      broadcast_programs(scope, {:updated, program})
       {:ok, program}
+    end
+  end
+
+  def delete_program(%Scope{} = scope, %Program{} = program) do
+    program = get_program!(scope, program.id)
+
+    with {:ok, program = %Program{}} <-
+          Repo.delete(program) do
+      broadcast_programs(scope, {:deleted, program})
+      {:ok, program}
+    end
+  end
+
+
+  def create_program(%Scope{} = scope, attrs) do
+    changeset =
+      %Program{}
+      |> Program.changeset(attrs)
+
+    unit_id = Ecto.Changeset.get_field(changeset, :unit_id)
+    if unit_id do
+      try do
+        case get_unit!(scope, unit_id) do
+          %Unit{} ->
+            with {:ok, program = %Program{}} <- Repo.insert(changeset) do
+              program = Repo.preload(program, :unit)
+              broadcast_programs(scope, {:created, program})
+              {:ok, program}
+            end
+        end
+      rescue
+        Ecto.NoResultsError ->
+          {:error, changeset |> Ecto.Changeset.add_error(:unit_id, "does not exist")}
+      end
+    else
+      {:error, changeset |> Ecto.Changeset.add_error(:unit_id, "can't be blank")}
     end
   end
 

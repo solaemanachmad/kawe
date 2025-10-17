@@ -11,28 +11,52 @@ defmodule KaweWeb.ProgramLive.Index do
     end
 
     {:ok,
-     socket
-     |> assign(:page_title, "Listing Programs")
-     |> assign(:programs, Courses.list_programs(socket.assigns.current_scope))
-     |> assign(:units_for_select, Courses.list_units(socket.assigns.current_scope))}
+    socket
+    |> assign(:page_title, "Listing Programs")
+    |> assign(:programs, Courses.list_programs(socket.assigns.current_scope))
+    |> assign(:units, [])}
   end
+
 
   @impl true
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
-
-  end
-
-  defp apply_action(socket, :new, _params) do
-    socket
-    |> assign(:page_title, "New Program")
-    |> assign(:program, %Program{})
   end
 
   defp apply_action(socket, :index, _params) do
     socket
     |> assign(:page_title, "Listing Programs")
     |> assign(:program, nil)
+  end
+
+  defp apply_action(socket, :new, _params) do
+    units =
+      Courses.list_units(socket.assigns.current_scope)
+      |> Enum.map(fn unit -> {unit.name, unit.id} end)
+
+    socket
+    |> assign(:page_title, "New Program")
+    |> assign(:program, %Program{})
+    |> assign(:units, units)
+  end
+
+  defp apply_action(socket, :edit, %{"id" => id}) do
+    units =
+      Courses.list_units(socket.assigns.current_scope)
+      |> Enum.map(fn unit -> {unit.name, unit.id} end)
+
+    socket
+    |> assign(:page_title, "Edit Program")
+    |> assign(:program, Courses.get_program!(socket.assigns.current_scope, id))
+    |> assign(:units, units)
+  end
+
+  @impl true
+  def handle_event("delete", %{"id" => id}, socket) do
+    program = Courses.get_program!(socket.assigns.current_scope, id)
+    {:ok, _} = Courses.delete_program(socket.assigns.current_scope, program)
+
+    {:noreply, socket}
   end
 
   @impl true
